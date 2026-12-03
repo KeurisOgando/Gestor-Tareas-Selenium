@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="../GestorTareasSelenium.Tests/GestorTareasSelenium.Tests.csproj" Id="6b2d9533-c0cb-4fa9-a67c-90b11d0845d5" />
   <Project Path="GestorTareasWeb.csproj" />
 </Solution>
