@@ -1,2 +1,3 @@
-# Gestor-Tareas-Crud
-Aplicación web CRUD de gestión de tareas realizada en C#  para la práctica de Git y Git Flow. 
+## Pruebas con Selenium
+
+Pruebas automatizadas con Selenium WebDriver y NUnit para los flujos de **GestorTareasWeb** (HU-01 a HU-05, 15 escenarios en total).
