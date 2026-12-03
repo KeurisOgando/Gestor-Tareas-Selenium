@@ -1,0 +1,700 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Tareas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f5f7;
+            margin: 0;
+            padding: 30px 15px;
+            color: #222;
+        }
+
+        .contenedor {
+            max-width: 720px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .barra-usuario {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .pantalla-inicio {
+            padding: 16px 0;
+        }
+
+            .pantalla-inicio p {
+                margin: 0 0 18px 0;
+                font-size: 14px;
+                color: #4b5563;
+            }
+
+        .opciones-acceso {
+            display: flex;
+            gap: 12px;
+        }
+
+        .cabecera-vista {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+            .cabecera-vista h2 {
+                margin: 0;
+                font-size: 18px;
+            }
+
+        .campo {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 65px;
+        }
+
+        button {
+            background-color: #2563eb;
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+            button:hover {
+                background-color: #1d4ed8;
+            }
+
+        .btn-exito {
+            background-color: #15803d;
+        }
+
+            .btn-exito:hover {
+                background-color: #166534;
+            }
+
+        .btn-secundario {
+            background-color: #4b5563;
+        }
+
+            .btn-secundario:hover {
+                background-color: #374151;
+            }
+
+        .btn-peligro {
+            background-color: #dc2626;
+        }
+
+            .btn-peligro:hover {
+                background-color: #b91c1c;
+            }
+
+        .barra-filtros {
+            margin-top: 18px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-filtro {
+            background-color: #e5e7eb;
+            color: #111827;
+        }
+
+            .btn-filtro:hover {
+                background-color: #d1d5db;
+            }
+
+            .btn-filtro.activo {
+                background-color: #2563eb;
+                color: #fff;
+            }
+
+        .mensaje {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #15803d;
+        }
+
+        .mensaje-error {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #dc2626;
+        }
+
+        .lista-tareas {
+            margin-top: 14px;
+        }
+
+        .tarea-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #fafafa;
+        }
+
+        .tarea-titulo {
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .completada {
+            text-decoration: line-through;
+            color: #6b7280;
+        }
+
+        .tarea-desc {
+            margin-top: 6px;
+            font-size: 14px;
+            color: #444;
+        }
+
+        .acciones-tarea {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .panel-edicion {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e5e7eb;
+            background: #fff;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .oculto {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <div class="encabezado">
+            <h1>Gestor de Tareas</h1>
+            <div id="barraUsuario" class="barra-usuario oculto">
+                <span id="lblUsuarioActivo"></span>
+                <button type="button" id="btnLogout" class="btn-secundario">Cerrar sesion</button>
+            </div>
+        </div>
+
+        <div id="seccionAuth">
+            <div id="vistaBienvenida" class="pantalla-inicio">
+                <p>Elige como deseas continuar para administrar tus tareas.</p>
+                <div class="opciones-acceso">
+                    <button type="button" id="btnIrLogin">Iniciar sesion</button>
+                    <button type="button" id="btnIrRegistro" class="btn-exito">Registrarse</button>
+                </div>
+            </div>
+
+            <div id="vistaLogin" class="oculto">
+                <div class="cabecera-vista">
+                    <h2>Iniciar sesion</h2>
+                    <button type="button" id="btnVolverDesdeLogin" class="btn-secundario">Volver</button>
+                </div>
+                <form id="formLogin">
+                    <div class="campo">
+                        <label for="txtUsuario">Usuario</label>
+                        <input type="text" id="txtUsuario" name="usuario" placeholder="Ej. admin">
+                    </div>
+                    <div class="campo">
+                        <label for="txtPassword">Contrasena</label>
+                        <input type="password" id="txtPassword" name="password" placeholder="Ingresa tu contrasena">
+                    </div>
+                    <button type="submit" id="btnLogin">Ingresar</button>
+                </form>
+            </div>
+
+            <div id="vistaRegistro" class="oculto">
+                <div class="cabecera-vista">
+                    <h2>Registrarse</h2>
+                    <button type="button" id="btnVolverDesdeRegistro" class="btn-secundario">Volver</button>
+                </div>
+                <form id="formRegistro">
+                    <div class="campo">
+                        <label for="txtNuevoUsuario">Nuevo usuario</label>
+                        <input type="text" id="txtNuevoUsuario" name="nuevoUsuario" placeholder="Entre 4 y 20 caracteres">
+                    </div>
+                    <div class="campo">
+                        <label for="txtNuevaPassword">Nueva contrasena</label>
+                        <input type="password" id="txtNuevaPassword" name="nuevaPassword" placeholder="Entre 4 y 20 caracteres">
+                    </div>
+                    <div class="campo">
+                        <label for="txtConfirmarPassword">Confirmar contrasena</label>
+                        <input type="password" id="txtConfirmarPassword" name="confirmarPassword" placeholder="Repite la contrasena">
+                    </div>
+                    <button type="submit" id="btnRegistrar" class="btn-exito">Crear cuenta</button>
+                </form>
+            </div>
+
+            <div id="mensajeAuth" class="mensaje-error"></div>
+        </div>
+
+        <div id="seccionTareas" class="oculto">
+            <form id="formTarea">
+                <div class="campo">
+                    <label for="titulo">Titulo</label>
+                    <input type="text" id="titulo" name="titulo" placeholder="Ej. Realizar las compras del mes (3 a 60 caracteres)">
+                </div>
+                <div class="campo">
+                    <label for="descripcion">Descripcion</label>
+                    <textarea id="descripcion" name="descripcion" placeholder="Escribe detalles o pasos de la tarea (opcional)"></textarea>
+                </div>
+                <button type="submit" id="btnAgregarTarea">Agregar tarea</button>
+            </form>
+
+            <div id="mensaje" class="mensaje"></div>
+
+            <div class="barra-filtros">
+                <button type="button" id="filtroTodas" class="btn-filtro activo">Todas</button>
+                <button type="button" id="filtroPendientes" class="btn-filtro">Pendientes</button>
+                <button type="button" id="filtroCompletadas" class="btn-filtro">Completadas</button>
+            </div>
+
+            <div id="listaTareas" class="lista-tareas"></div>
+        </div>
+    </div>
+
+    <script>
+                const SESSION_KEY = "gestor_tareas_usuario";
+
+                const seccionAuth = document.getElementById("seccionAuth");
+                const seccionTareas = document.getElementById("seccionTareas");
+                const barraUsuario = document.getElementById("barraUsuario");
+                const lblUsuarioActivo = document.getElementById("lblUsuarioActivo");
+
+                const vistaBienvenida = document.getElementById("vistaBienvenida");
+                const vistaLogin = document.getElementById("vistaLogin");
+                const vistaRegistro = document.getElementById("vistaRegistro");
+
+                const btnIrLogin = document.getElementById("btnIrLogin");
+                const btnIrRegistro = document.getElementById("btnIrRegistro");
+                const btnVolverDesdeLogin = document.getElementById("btnVolverDesdeLogin");
+                const btnVolverDesdeRegistro = document.getElementById("btnVolverDesdeRegistro");
+
+                const formLogin = document.getElementById("formLogin");
+                const formRegistro = document.getElementById("formRegistro");
+                const mensajeAuthEl = document.getElementById("mensajeAuth");
+                const btnLogout = document.getElementById("btnLogout");
+
+                const formTarea = document.getElementById("formTarea");
+                const mensajeEl = document.getElementById("mensaje");
+                const listaTareasEl = document.getElementById("listaTareas");
+                const filtroTodasBtn = document.getElementById("filtroTodas");
+                const filtroPendientesBtn = document.getElementById("filtroPendientes");
+                const filtroCompletadasBtn = document.getElementById("filtroCompletadas");
+
+                let tareasCache = [];
+                let filtroActual = "todas";
+                let tareaEditandoId = null;
+
+                function mostrarBienvenida(mantenerMensaje = false) {
+                    vistaBienvenida.classList.remove("oculto");
+                    vistaLogin.classList.add("oculto");
+                    vistaRegistro.classList.add("oculto");
+                    formLogin.reset();
+                    formRegistro.reset();
+                    if (!mantenerMensaje) {
+                        mensajeAuthEl.textContent = "";
+                    }
+                }
+
+                function abrirVistaLogin(mantenerMensaje = false) {
+                    vistaBienvenida.classList.add("oculto");
+                    vistaRegistro.classList.add("oculto");
+                    vistaLogin.classList.remove("oculto");
+                    formRegistro.reset();
+                    if (!mantenerMensaje) {
+                        mensajeAuthEl.textContent = "";
+                    }
+                }
+
+                function abrirVistaRegistro() {
+                    vistaBienvenida.classList.add("oculto");
+                    vistaLogin.classList.add("oculto");
+                    vistaRegistro.classList.remove("oculto");
+                    formLogin.reset();
+                    mensajeAuthEl.textContent = "";
+                }
+
+                btnIrLogin.addEventListener("click", function () {
+                    abrirVistaLogin(false);
+                });
+
+                btnIrRegistro.addEventListener("click", abrirVistaRegistro);
+                btnVolverDesdeLogin.addEventListener("click", function () {
+                    mostrarBienvenida(false);
+                });
+                btnVolverDesdeRegistro.addEventListener("click", function () {
+                    mostrarBienvenida(false);
+                });
+
+                function mostrarPanelTareas(usuario) {
+                    seccionAuth.classList.add("oculto");
+                    seccionTareas.classList.remove("oculto");
+                    barraUsuario.classList.remove("oculto");
+                    lblUsuarioActivo.textContent = "Usuario: " + usuario;
+                    cargarTareas();
+                }
+
+                function mostrarPanelAuth() {
+                    seccionTareas.classList.add("oculto");
+                    barraUsuario.classList.add("oculto");
+                    seccionAuth.classList.remove("oculto");
+                    lblUsuarioActivo.textContent = "";
+                    tareaEditandoId = null;
+                    mostrarBienvenida(false);
+                    mensajeEl.textContent = "";
+                }
+
+                formRegistro.addEventListener("submit", async function (e) {
+                    e.preventDefault();
+                    mensajeAuthEl.textContent = "";
+
+                    const usuario = document.getElementById("txtNuevoUsuario").value;
+                    const password = document.getElementById("txtNuevaPassword").value;
+                    const confirmar = document.getElementById("txtConfirmarPassword").value;
+
+                    if (password !== confirmar) {
+                        mensajeAuthEl.className = "mensaje-error";
+                        mensajeAuthEl.textContent = "Las contrasenas no coinciden.";
+                        return;
+                    }
+
+                    const resp = await fetch("/api/registro", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ usuario: usuario, password: password })
+                    });
+
+                    const data = await resp.json();
+
+                    if (!resp.ok) {
+                        mensajeAuthEl.className = "mensaje-error";
+                        mensajeAuthEl.textContent = data.mensaje || "No se pudo registrar el usuario";
+                        return;
+                    }
+
+                    formRegistro.reset();
+                    abrirVistaLogin(true);
+                    document.getElementById("txtUsuario").value = data.usuario;
+                    mensajeAuthEl.className = "mensaje";
+                    mensajeAuthEl.textContent = data.mensaje;
+                });
+
+                formLogin.addEventListener("submit", async function (e) {
+                    e.preventDefault();
+                    mensajeAuthEl.textContent = "";
+
+                    const usuario = document.getElementById("txtUsuario").value;
+                    const password = document.getElementById("txtPassword").value;
+
+                    const resp = await fetch("/api/login", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ usuario: usuario, password: password })
+                    });
+
+                    if (resp.status === 401) {
+                        mensajeAuthEl.className = "mensaje-error";
+                        mensajeAuthEl.textContent = "Credenciales invalidas";
+                        return;
+                    }
+
+                    if (!resp.ok) {
+                        const err = await resp.json();
+                        mensajeAuthEl.className = "mensaje-error";
+                        mensajeAuthEl.textContent = err.mensaje || "Error al iniciar sesion";
+                        return;
+                    }
+
+                    const data = await resp.json();
+                    sessionStorage.setItem(SESSION_KEY, data.usuario);
+                    mostrarPanelTareas(data.usuario);
+                });
+
+                btnLogout.addEventListener("click", function () {
+                    sessionStorage.removeItem(SESSION_KEY);
+                    mostrarPanelAuth();
+                });
+
+                function actualizarEstiloFiltros() {
+                    filtroTodasBtn.classList.toggle("activo", filtroActual === "todas");
+                    filtroPendientesBtn.classList.toggle("activo", filtroActual === "pendientes");
+                    filtroCompletadasBtn.classList.toggle("activo", filtroActual === "completadas");
+                }
+
+                function renderizarTareas() {
+                    listaTareasEl.innerHTML = "";
+
+                    const filtradas = tareasCache.filter(function (t) {
+                        if (filtroActual === "pendientes") return !t.completada;
+                        if (filtroActual === "completadas") return t.completada;
+                        return true;
+                    });
+
+                    for (const tarea of filtradas) {
+                        const item = document.createElement("div");
+                        item.className = "tarea-card";
+                        item.dataset.tareaId = tarea.id;
+
+                        const tituloEl = document.createElement("div");
+                        tituloEl.className = "tarea-titulo" + (tarea.completada ? " completada" : "");
+                        tituloEl.textContent = "#" + tarea.id + " - " + tarea.titulo + (tarea.completada ? " (Completada)" : "");
+
+                        const descEl = document.createElement("div");
+                        descEl.className = "tarea-desc";
+                        descEl.textContent = tarea.descripcion || "";
+
+                        const acciones = document.createElement("div");
+                        acciones.className = "acciones-tarea";
+
+                        const btnCompletar = document.createElement("button");
+                        btnCompletar.type = "button";
+                        btnCompletar.textContent = tarea.completada ? "Marcar pendiente" : "Completar";
+                        btnCompletar.addEventListener("click", function () {
+                            actualizarTarea(tarea.id, { completada: !tarea.completada });
+                        });
+
+                        const btnEditar = document.createElement("button");
+                        btnEditar.type = "button";
+                        btnEditar.className = "btn-secundario btn-editar";
+                        btnEditar.textContent = "Editar";
+                        btnEditar.addEventListener("click", function () {
+                            tareaEditandoId = tareaEditandoId === tarea.id ? null : tarea.id;
+                            renderizarTareas();
+                        });
+
+                        const btnEliminar = document.createElement("button");
+                        btnEliminar.type = "button";
+                        btnEliminar.className = "btn-peligro btn-eliminar";
+                        btnEliminar.textContent = "Eliminar";
+                        btnEliminar.addEventListener("click", function () {
+                            eliminarTarea(tarea.id);
+                        });
+
+                        acciones.appendChild(btnCompletar);
+                        acciones.appendChild(btnEditar);
+                        acciones.appendChild(btnEliminar);
+
+                        item.appendChild(tituloEl);
+                        if (tarea.descripcion) {
+                            item.appendChild(descEl);
+                        }
+                        item.appendChild(acciones);
+
+                        if (tareaEditandoId === tarea.id) {
+                            const panelEdicion = document.createElement("div");
+                            panelEdicion.className = "panel-edicion";
+
+                            const campoTitulo = document.createElement("div");
+                            campoTitulo.className = "campo";
+
+                            const lblTitulo = document.createElement("label");
+                            lblTitulo.setAttribute("for", "editarTitulo_" + tarea.id);
+                            lblTitulo.textContent = "Editar titulo";
+
+                            const inputTitulo = document.createElement("input");
+                            inputTitulo.type = "text";
+                            inputTitulo.id = "editarTitulo_" + tarea.id;
+                            inputTitulo.className = "input-editar-titulo";
+                            inputTitulo.value = tarea.titulo;
+                            inputTitulo.placeholder = "Nuevo titulo de la tarea (3 a 60 caracteres)";
+
+                            campoTitulo.appendChild(lblTitulo);
+                            campoTitulo.appendChild(inputTitulo);
+
+                            const campoDesc = document.createElement("div");
+                            campoDesc.className = "campo";
+
+                            const lblDesc = document.createElement("label");
+                            lblDesc.setAttribute("for", "editarDesc_" + tarea.id);
+                            lblDesc.textContent = "Editar descripcion";
+
+                            const inputDesc = document.createElement("textarea");
+                            inputDesc.id = "editarDesc_" + tarea.id;
+                            inputDesc.className = "input-editar-desc";
+                            inputDesc.value = tarea.descripcion || "";
+                            inputDesc.placeholder = "Nueva descripcion de la tarea (opcional)";
+
+                            campoDesc.appendChild(lblDesc);
+                            campoDesc.appendChild(inputDesc);
+
+                            const accionesEdicion = document.createElement("div");
+                            accionesEdicion.className = "acciones-tarea";
+
+                            const btnGuardar = document.createElement("button");
+                            btnGuardar.type = "button";
+                            btnGuardar.className = "btn-exito btn-guardar-edicion";
+                            btnGuardar.textContent = "Guardar cambios";
+                            btnGuardar.addEventListener("click", async function () {
+                                await actualizarTarea(tarea.id, {
+                                    titulo: inputTitulo.value,
+                                    descripcion: inputDesc.value
+                                });
+                            });
+
+                            const btnCancelar = document.createElement("button");
+                            btnCancelar.type = "button";
+                            btnCancelar.className = "btn-secundario btn-cancelar-edicion";
+                            btnCancelar.textContent = "Cancelar";
+                            btnCancelar.addEventListener("click", function () {
+                                tareaEditandoId = null;
+                                renderizarTareas();
+                            });
+
+                            accionesEdicion.appendChild(btnGuardar);
+                            accionesEdicion.appendChild(btnCancelar);
+
+                            panelEdicion.appendChild(campoTitulo);
+                            panelEdicion.appendChild(campoDesc);
+                            panelEdicion.appendChild(accionesEdicion);
+
+                            item.appendChild(panelEdicion);
+                        }
+
+                        listaTareasEl.appendChild(item);
+                    }
+                }
+
+                async function cargarTareas() {
+                    const resp = await fetch("/api/tareas");
+                    if (!resp.ok) return;
+
+                    tareasCache = await resp.json();
+                    renderizarTareas();
+                }
+
+                filtroTodasBtn.addEventListener("click", function () {
+                    filtroActual = "todas";
+                    actualizarEstiloFiltros();
+                    renderizarTareas();
+                });
+
+                filtroPendientesBtn.addEventListener("click", function () {
+                    filtroActual = "pendientes";
+                    actualizarEstiloFiltros();
+                    renderizarTareas();
+                });
+
+                filtroCompletadasBtn.addEventListener("click", function () {
+                    filtroActual = "completadas";
+                    actualizarEstiloFiltros();
+                    renderizarTareas();
+                });
+
+                async function actualizarTarea(id, datos) {
+                    const resp = await fetch("/api/tareas/" + id, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(datos)
+                    });
+
+                    if (resp.ok) {
+                        tareaEditandoId = null;
+                        mensajeEl.className = "mensaje";
+                        mensajeEl.textContent = "Tarea #" + id + " actualizada";
+                        await cargarTareas();
+                    } else {
+                        const err = await resp.json();
+                        mensajeEl.className = "mensaje-error";
+                        mensajeEl.textContent = err.mensaje || "No se pudo actualizar la tarea";
+                    }
+                }
+
+                async function eliminarTarea(id) {
+                    const resp = await fetch("/api/tareas/" + id, {
+                        method: "DELETE"
+                    });
+
+                    if (resp.ok) {
+                        if (tareaEditandoId === id) {
+                            tareaEditandoId = null;
+                        }
+                        mensajeEl.className = "mensaje";
+                        mensajeEl.textContent = "Tarea #" + id + " eliminada";
+                        await cargarTareas();
+                    }
+                }
+
+                formTarea.addEventListener("submit", async function (e) {
+                    e.preventDefault();
+
+                    const titulo = document.getElementById("titulo").value;
+                    const descripcion = document.getElementById("descripcion").value;
+
+                    const resp = await fetch("/api/tareas", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ titulo: titulo, descripcion: descripcion })
+                    });
+
+                    if (resp.ok) {
+                        const creada = await resp.json();
+                        formTarea.reset();
+                        mensajeEl.className = "mensaje";
+                        mensajeEl.textContent = "Tarea guardada con ID " + creada.id;
+                        await cargarTareas();
+                    } else {
+                        const err = await resp.json();
+                        mensajeEl.className = "mensaje-error";
+                        mensajeEl.textContent = err.mensaje || "No se pudo guardar la tarea";
+                    }
+                });
+
+                const sesionActual = sessionStorage.getItem(SESSION_KEY);
+                if (sesionActual) {
+                    mostrarPanelTareas(sesionActual);
+                } else {
+                    mostrarPanelAuth();
+                }
+    </script>
+</body>
+</html>
