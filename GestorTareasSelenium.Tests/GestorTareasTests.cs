@@ -1,5 +1,6 @@
 ﻿using NUnit.Framework;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
 
 namespace GestorTareasSelenium.Tests;
 
@@ -84,7 +85,19 @@ public class GestorTareasTests : SeleniumTestBase
         })!;
     }
 
-    // HU-01: Registro de usuario
+    private void WaitForCounters(int total, int pendientes, int completadas)
+    {
+        Wait.Until(d =>
+        {
+            var t = d.FindElement(By.Id("contadorTotal")).Text;
+            var p = d.FindElement(By.Id("contadorPendientes")).Text;
+            var c = d.FindElement(By.Id("contadorCompletadas")).Text;
+            return t == $"Total: {total}" &&
+                   p == $"Pendientes: {pendientes}" &&
+                   c == $"Completadas: {completadas}";
+        });
+    }
+
     [Test, Order(1)]
     public void HU01_Escenario01_RegistroExitosoRedirigeALoginConUsuarioPrellenado()
     {
@@ -130,7 +143,6 @@ public class GestorTareasTests : SeleniumTestBase
         Assert.That(GetElementTextOrContent(mensaje), Does.Contain("El nombre de usuario ya esta registrado"));
     }
 
-    // HU-02: Inicio y cierre de sesión
     [Test, Order(4)]
     public void HU02_Escenario04_LoginExitosoConCredencialesValidasMuestraPanelTareas()
     {
@@ -165,7 +177,6 @@ public class GestorTareasTests : SeleniumTestBase
         Assert.That(Driver.FindElement(By.Id("barraUsuario")).Displayed, Is.False);
     }
 
-    // HU-03: Creación de tareas y validaciones
     [Test, Order(7)]
     public void HU03_Escenario07_CrearTareaValidaConTituloYDescripcion()
     {
@@ -199,7 +210,6 @@ public class GestorTareasTests : SeleniumTestBase
         Assert.That(Driver.FindElements(By.CssSelector(".tarea-card")).Count, Is.EqualTo(0));
     }
 
-    // HU-04: Listado, filtros y estado completada
     [Test, Order(10)]
     public void HU04_Escenario10_MarcarTareaComoCompletadaYDesmarcarPendiente()
     {
@@ -278,7 +288,6 @@ public class GestorTareasTests : SeleniumTestBase
         Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 2);
     }
 
-    // HU-05: Edición y eliminación de tareas
     [Test, Order(13)]
     public void HU05_Escenario13_EditarTituloYDescripcionDeTareaExistente()
     {
@@ -331,7 +340,270 @@ public class GestorTareasTests : SeleniumTestBase
         Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 1);
 
         FindVisible(By.CssSelector(".tarea-card .btn-eliminar")).Click();
+        FindVisible(By.CssSelector(".tarea-card .btn-confirmar-eliminar")).Click();
+
         Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 0);
         Assert.That(Driver.FindElements(By.CssSelector(".tarea-card")), Is.Empty);
+    }
+
+    [Test, Order(16)]
+    public void HU06_Escenario16_BuscarTareaPorPalabraClaveFiltraPorTituloODescripcion()
+    {
+        LoginAsAdmin();
+        CrearTareaUi("Revisar informe mensual", "Datos de ventas");
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 1);
+
+        CrearTareaUi("Comprar insumos", "Papel y tinta para impresora");
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 2);
+
+        var inputBuscar = FindVisible(By.Id("txtBuscarTarea"));
+        inputBuscar.SendKeys("IMPRESORA");
+
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 1);
+        Assert.That(FindVisible(By.CssSelector(".tarea-card")).Text, Does.Contain("Comprar insumos"));
+
+        inputBuscar.SendKeys(Keys.Control + "a");
+        inputBuscar.SendKeys(Keys.Backspace);
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 2);
+    }
+
+    [Test, Order(17)]
+    public void HU06_Escenario17_BusquedaCombinadaConFiltroDeEstado()
+    {
+        LoginAsAdmin();
+        CrearTareaUi("Auditoria interna", "Pendiente de revision");
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 1);
+
+        CrearTareaUi("Auditoria externa", "Ya finalizada");
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 2);
+
+        var segundaCard = Driver.FindElements(By.CssSelector(".tarea-card"))[1];
+        segundaCard.FindElement(By.XPath(".//button[normalize-space()='Completar']")).Click();
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-titulo.completada")).Count == 1);
+
+        FindVisible(By.Id("filtroCompletadas")).Click();
+        var inputBuscar = FindVisible(By.Id("txtBuscarTarea"));
+        inputBuscar.SendKeys("auditoria");
+
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 1);
+        Assert.That(FindVisible(By.CssSelector(".tarea-card")).Text, Does.Contain("Auditoria externa"));
+    }
+
+    [Test, Order(18)]
+    public void HU06_Escenario18_BusquedaSinCoincidenciasYEspaciosNoAlteraLasTareas()
+    {
+        LoginAsAdmin();
+        CrearTareaUi("Planificar sprint", "Reunion de equipo");
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 1);
+
+        var inputBuscar = FindVisible(By.Id("txtBuscarTarea"));
+        inputBuscar.SendKeys("inexistente123");
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 0);
+
+        inputBuscar.Clear();
+        inputBuscar.SendKeys("   ");
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 1);
+        Assert.That(FindVisible(By.CssSelector(".tarea-card")).Text, Does.Contain("Planificar sprint"));
+    }
+
+    [Test, Order(19)]
+    public void HU07_Escenario19_CrearTareaConPrioridadPredeterminadaMedia()
+    {
+        LoginAsAdmin();
+        var selectPrioridad = new SelectElement(FindVisible(By.Id("prioridad")));
+        Assert.That(selectPrioridad.SelectedOption.GetAttribute("value"), Is.EqualTo("Media"));
+
+        CrearTareaUi("Tarea prioridad normal", "Sin cambiar selector");
+        var card = WaitForCardWithText("Tarea prioridad normal", "Prioridad: Media");
+        Assert.That(card.Text, Does.Contain("Prioridad: Media"));
+    }
+
+    [Test, Order(20)]
+    public void HU07_Escenario20_CrearTareaConPrioridadAltaYActualizarABaja()
+    {
+        LoginAsAdmin();
+        CrearTareaUi("Corregir fallo critico", "Urgente en produccion", "Alta");
+
+        var card = WaitForCardWithText("Corregir fallo critico", "Prioridad: Alta");
+        card.FindElement(By.CssSelector(".btn-editar")).Click();
+
+        var selectEditar = new SelectElement(FindVisible(By.CssSelector(".select-editar-prioridad")));
+        Assert.That(selectEditar.SelectedOption.GetAttribute("value"), Is.EqualTo("Alta"));
+        selectEditar.SelectByValue("Baja");
+
+        FindVisible(By.CssSelector(".btn-guardar-edicion")).Click();
+
+        var cardActualizada = WaitForCardWithText("Corregir fallo critico", "Prioridad: Baja");
+        Assert.That(cardActualizada.Text, Does.Contain("Prioridad: Baja"));
+    }
+
+    [Test, Order(21)]
+    public void HU07_Escenario21_CancelarEdicionDePrioridadMantieneValorAnterior()
+    {
+        LoginAsAdmin();
+        CrearTareaUi("Revisar servidor", "Mantenimiento", "Alta");
+
+        var card = WaitForCardWithText("Revisar servidor", "Prioridad: Alta");
+        card.FindElement(By.CssSelector(".btn-editar")).Click();
+
+        var selectEditar = new SelectElement(FindVisible(By.CssSelector(".select-editar-prioridad")));
+        selectEditar.SelectByValue("Baja");
+        FindVisible(By.CssSelector(".btn-cancelar-edicion")).Click();
+
+        var cardSinCambios = WaitForCardWithText("Revisar servidor", "Prioridad: Alta");
+        Assert.That(cardSinCambios.Text, Does.Contain("Prioridad: Alta"));
+    }
+
+    [Test, Order(22)]
+    public void HU08_Escenario22_ContadoresInicianEnCeroAlEntrarAlPanel()
+    {
+        LoginAsAdmin();
+        WaitForCounters(0, 0, 0);
+
+        Assert.That(FindVisible(By.Id("contadorTotal")).Text, Is.EqualTo("Total: 0"));
+        Assert.That(FindVisible(By.Id("contadorPendientes")).Text, Is.EqualTo("Pendientes: 0"));
+        Assert.That(FindVisible(By.Id("contadorCompletadas")).Text, Is.EqualTo("Completadas: 0"));
+    }
+
+    [Test, Order(23)]
+    public void HU08_Escenario23_ContadoresSeActualizanAlCrearYCompletarTareas()
+    {
+        LoginAsAdmin();
+        CrearTareaUi("Tarea A", "Primera");
+        WaitForCounters(1, 1, 0);
+
+        CrearTareaUi("Tarea B", "Segunda");
+        WaitForCounters(2, 2, 0);
+
+        var primeraCard = Driver.FindElements(By.CssSelector(".tarea-card"))[0];
+        primeraCard.FindElement(By.XPath(".//button[normalize-space()='Completar']")).Click();
+        WaitForCounters(2, 1, 1);
+
+        FindVisible(By.CssSelector(".tarea-card")).FindElement(By.XPath(".//button[normalize-space()='Marcar pendiente']")).Click();
+        WaitForCounters(2, 2, 0);
+    }
+
+    [Test, Order(24)]
+    public void HU08_Escenario24_ContadoresReflejanEliminacionSinValoresNegativos()
+    {
+        LoginAsAdmin();
+        CrearTareaUi("Tarea unica", "Para borrar");
+        WaitForCounters(1, 1, 0);
+
+        FindVisible(By.CssSelector(".tarea-card .btn-eliminar")).Click();
+        FindVisible(By.CssSelector(".tarea-card .btn-confirmar-eliminar")).Click();
+        WaitForCounters(0, 0, 0);
+    }
+
+    [Test, Order(25)]
+    public void HU09_Escenario25_CancelarConfirmacionDeEliminacionConservaLaTarea()
+    {
+        LoginAsAdmin();
+        CrearTareaUi("Tarea protegida", "No debe borrarse al cancelar");
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 1);
+
+        FindVisible(By.CssSelector(".tarea-card .btn-eliminar")).Click();
+        var panelConfirmacion = FindVisible(By.CssSelector(".tarea-card .panel-confirmacion"));
+        Assert.That(panelConfirmacion.Text, Does.Contain("Tarea protegida"));
+
+        FindVisible(By.CssSelector(".tarea-card .btn-cancelar-eliminar")).Click();
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card .panel-confirmacion")).Count == 0);
+        Assert.That(Driver.FindElements(By.CssSelector(".tarea-card")).Count, Is.EqualTo(1));
+    }
+
+    [Test, Order(26)]
+    public void HU09_Escenario26_ConfirmarEliminacionBorraLaTareaDefinitivamente()
+    {
+        LoginAsAdmin();
+        CrearTareaUi("Tarea para confirmar borrado", "Eliminar");
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 1);
+
+        FindVisible(By.CssSelector(".tarea-card .btn-eliminar")).Click();
+        FindVisible(By.CssSelector(".tarea-card .btn-confirmar-eliminar")).Click();
+
+        Wait.Until(d => d.FindElements(By.CssSelector(".tarea-card")).Count == 0);
+        var mensaje = WaitForNonEmptyElement(By.Id("mensaje"));
+        Assert.That(GetElementTextOrContent(mensaje), Does.Contain("eliminada"));
+    }
+
+    [Test, Order(27)]
+    public void HU09_Escenario27_EliminarTareaInexistentePorApiRetornaNoEncontrada()
+    {
+        using var client = new HttpClient { BaseAddress = new Uri(BaseUrl) };
+        var resp = client.DeleteAsync("/api/tareas/9999").GetAwaiter().GetResult();
+        Assert.That((int)resp.StatusCode, Is.EqualTo(404));
+    }
+
+    [Test, Order(28)]
+    public void HU10_Escenario28_CambioContrasenaExitosoPermiteIniciarSesionConNuevaClave()
+    {
+        var usuarioTemp = $"usr_{Guid.NewGuid().ToString("N")[..8]}";
+
+        FindVisible(By.Id("btnIrRegistro")).Click();
+        FindVisible(By.Id("txtNuevoUsuario")).SendKeys(usuarioTemp);
+        FindVisible(By.Id("txtNuevaPassword")).SendKeys("claveInicial");
+        FindVisible(By.Id("txtConfirmarPassword")).SendKeys("claveInicial");
+        FindVisible(By.Id("btnRegistrar")).Click();
+
+        Wait.Until(d => d.FindElement(By.Id("vistaLogin")).Displayed);
+        FindVisible(By.Id("txtPassword")).SendKeys("claveInicial");
+        FindVisible(By.Id("btnLogin")).Click();
+        Wait.Until(d => d.FindElement(By.Id("seccionTareas")).Displayed);
+
+        FindVisible(By.Id("btnAbrirCambioPassword")).Click();
+        FindVisible(By.Id("txtPasswordActual")).SendKeys("claveInicial");
+        FindVisible(By.Id("txtCambioNuevaPassword")).SendKeys("nuevaClave99");
+        FindVisible(By.Id("txtCambioConfirmarPassword")).SendKeys("nuevaClave99");
+        FindVisible(By.Id("btnGuardarPassword")).Click();
+
+        var mensaje = WaitForNonEmptyElement(By.Id("mensaje"));
+        Assert.That(GetElementTextOrContent(mensaje), Does.Contain("Contrasena actualizada correctamente"));
+
+        FindVisible(By.Id("btnLogout")).Click();
+        Wait.Until(d => d.FindElement(By.Id("vistaBienvenida")).Displayed);
+
+        FindVisible(By.Id("btnIrLogin")).Click();
+        FindVisible(By.Id("txtUsuario")).SendKeys(usuarioTemp);
+        FindVisible(By.Id("txtPassword")).SendKeys("nuevaClave99");
+        FindVisible(By.Id("btnLogin")).Click();
+        Wait.Until(d => d.FindElement(By.Id("seccionTareas")).Displayed);
+        Assert.That(FindVisible(By.Id("lblUsuarioActivo")).Text, Does.Contain(usuarioTemp));
+    }
+
+    [Test, Order(29)]
+    public void HU10_Escenario29_CambioContrasenaFallaCuandoClaveActualEsIncorrecta()
+    {
+        LoginAsAdmin();
+        FindVisible(By.Id("btnAbrirCambioPassword")).Click();
+        FindVisible(By.Id("txtPasswordActual")).SendKeys("claveErronea");
+        FindVisible(By.Id("txtCambioNuevaPassword")).SendKeys("nueva123");
+        FindVisible(By.Id("txtCambioConfirmarPassword")).SendKeys("nueva123");
+        FindVisible(By.Id("btnGuardarPassword")).Click();
+
+        var mensaje = WaitForNonEmptyElement(By.Id("mensaje"));
+        Assert.That(GetElementTextOrContent(mensaje), Does.Contain("La contrasena actual es incorrecta"));
+    }
+
+    [Test, Order(30)]
+    public void HU10_Escenario30_CambioContrasenaFallaCuandoConfirmacionNoCoincideORangoInvalido()
+    {
+        LoginAsAdmin();
+        FindVisible(By.Id("btnAbrirCambioPassword")).Click();
+        FindVisible(By.Id("txtPasswordActual")).SendKeys("1234");
+        FindVisible(By.Id("txtCambioNuevaPassword")).SendKeys("claveA");
+        FindVisible(By.Id("txtCambioConfirmarPassword")).SendKeys("claveB");
+        FindVisible(By.Id("btnGuardarPassword")).Click();
+
+        var mensaje = WaitForNonEmptyElement(By.Id("mensaje"));
+        Assert.That(GetElementTextOrContent(mensaje), Does.Contain("La nueva contrasena y su confirmacion no coinciden"));
+
+        FindVisible(By.Id("txtCambioNuevaPassword")).Clear();
+        FindVisible(By.Id("txtCambioNuevaPassword")).SendKeys("123");
+        FindVisible(By.Id("txtCambioConfirmarPassword")).Clear();
+        FindVisible(By.Id("txtCambioConfirmarPassword")).SendKeys("123");
+        FindVisible(By.Id("btnGuardarPassword")).Click();
+
+        mensaje = WaitForNonEmptyElement(By.Id("mensaje"));
+        Assert.That(GetElementTextOrContent(mensaje), Does.Contain("La nueva contrasena debe tener entre 4 y 20 caracteres"));
     }
 }

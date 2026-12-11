@@ -17,7 +17,7 @@
             max-width: 720px;
             margin: 0 auto;
             background: #fff;
-            padding: 24px;
+            padding: 26px;
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         }
@@ -26,7 +26,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #e5e7eb;
         }
 
         h1 {
@@ -71,18 +73,19 @@
             }
 
         .campo {
-            margin-bottom: 12px;
+            margin-bottom: 14px;
         }
 
         label {
             display: block;
-            margin-bottom: 4px;
+            margin-bottom: 5px;
             font-size: 14px;
             font-weight: bold;
         }
 
         input[type="text"],
         input[type="password"],
+        select,
         textarea {
             width: 100%;
             box-sizing: border-box;
@@ -90,6 +93,7 @@
             border: 1px solid #ccc;
             border-radius: 4px;
             font-size: 14px;
+            background: #fff;
         }
 
         textarea {
@@ -135,53 +139,128 @@
                 background-color: #b91c1c;
             }
 
-        .barra-filtros {
-            margin-top: 18px;
+        .bloque-exploracion {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .resumen-tareas {
             display: flex;
-            gap: 8px;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            margin-bottom: 16px;
+        }
+
+        .badge-contador {
+            background-color: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 7px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .barra-busqueda {
+            margin-bottom: 12px;
+        }
+
+        .barra-filtros {
+            margin-top: 6px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 6px;
         }
 
         .btn-filtro {
-            background-color: #e5e7eb;
-            color: #111827;
+            background-color: transparent;
+            color: #6b7280;
+            border-radius: 0;
+            padding: 6px 10px;
+            border-bottom: 2px solid transparent;
+            font-weight: 600;
         }
 
             .btn-filtro:hover {
-                background-color: #d1d5db;
+                background-color: transparent;
+                color: #111827;
             }
 
             .btn-filtro.activo {
-                background-color: #2563eb;
-                color: #fff;
+                background-color: transparent;
+                color: #2563eb;
+                border-bottom: 2px solid #2563eb;
+                font-weight: 700;
             }
 
         .mensaje {
-            margin-top: 12px;
+            margin-top: 16px;
+            margin-bottom: 18px;
             font-size: 14px;
+            font-weight: 600;
             color: #15803d;
         }
 
         .mensaje-error {
-            margin-top: 12px;
+            margin-top: 16px;
+            margin-bottom: 18px;
             font-size: 14px;
+            font-weight: 600;
             color: #dc2626;
         }
 
         .lista-tareas {
-            margin-top: 14px;
+            margin-top: 10px;
         }
 
         .tarea-card {
             border: 1px solid #e5e7eb;
             border-radius: 6px;
-            padding: 12px;
-            margin-bottom: 10px;
+            padding: 14px;
+            margin-bottom: 12px;
             background: #fafafa;
+        }
+
+        .tarea-encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .tarea-titulo {
             font-weight: bold;
             font-size: 15px;
+        }
+
+        .badge-prioridad {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            background-color: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .prioridad-alta {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .prioridad-media {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .prioridad-baja {
+            background-color: #e0f2fe;
+            color: #075985;
         }
 
         .completada {
@@ -190,24 +269,31 @@
         }
 
         .tarea-desc {
-            margin-top: 6px;
+            margin-top: 8px;
             font-size: 14px;
             color: #444;
         }
 
         .acciones-tarea {
-            margin-top: 10px;
+            margin-top: 12px;
             display: flex;
             gap: 8px;
+            flex-wrap: wrap;
         }
 
-        .panel-edicion {
+        .panel-edicion,
+        .panel-confirmacion,
+        .panel-password {
             margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid #e5e7eb;
             background: #fff;
-            padding: 12px;
+            padding: 14px;
             border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .panel-password {
+            margin-bottom: 18px;
+            background: #f9fafb;
         }
 
         .oculto {
@@ -221,6 +307,7 @@
             <h1>Gestor de Tareas</h1>
             <div id="barraUsuario" class="barra-usuario oculto">
                 <span id="lblUsuarioActivo"></span>
+                <button type="button" id="btnAbrirCambioPassword" class="btn-secundario">Cambiar contrasena</button>
                 <button type="button" id="btnLogout" class="btn-secundario">Cerrar sesion</button>
             </div>
         </div>
@@ -278,6 +365,28 @@
         </div>
 
         <div id="seccionTareas" class="oculto">
+            <div id="panelCambioPassword" class="panel-password oculto">
+                <div class="cabecera-vista">
+                    <h2>Cambiar contrasena</h2>
+                    <button type="button" id="btnCerrarCambioPassword" class="btn-secundario">Cancelar</button>
+                </div>
+                <form id="formCambioPassword">
+                    <div class="campo">
+                        <label for="txtPasswordActual">Contrasena actual</label>
+                        <input type="password" id="txtPasswordActual" name="passwordActual">
+                    </div>
+                    <div class="campo">
+                        <label for="txtCambioNuevaPassword">Nueva contrasena</label>
+                        <input type="password" id="txtCambioNuevaPassword" name="nuevaPassword" placeholder="Entre 4 y 20 caracteres">
+                    </div>
+                    <div class="campo">
+                        <label for="txtCambioConfirmarPassword">Confirmar nueva contrasena</label>
+                        <input type="password" id="txtCambioConfirmarPassword" name="confirmarPassword" placeholder="Repite la nueva contrasena">
+                    </div>
+                    <button type="submit" id="btnGuardarPassword" class="btn-exito">Actualizar contrasena</button>
+                </form>
+            </div>
+
             <form id="formTarea">
                 <div class="campo">
                     <label for="titulo">Titulo</label>
@@ -287,10 +396,31 @@
                     <label for="descripcion">Descripcion</label>
                     <textarea id="descripcion" name="descripcion" placeholder="Escribe detalles o pasos de la tarea (opcional)"></textarea>
                 </div>
+                <div class="campo">
+                    <label for="prioridad">Prioridad</label>
+                    <select id="prioridad" name="prioridad">
+                        <option value="Baja">Baja</option>
+                        <option value="Media" selected>Media</option>
+                        <option value="Alta">Alta</option>
+                    </select>
+                </div>
                 <button type="submit" id="btnAgregarTarea">Agregar tarea</button>
             </form>
 
             <div id="mensaje" class="mensaje"></div>
+
+            <div id="resumenTareas" class="resumen-tareas">
+                <span id="contadorTotal" class="badge-contador">Total: 0</span>
+                <span id="contadorPendientes" class="badge-contador">Pendientes: 0</span>
+                <span id="contadorCompletadas" class="badge-contador">Completadas: 0</span>
+            </div>
+
+            <div class="barra-busqueda">
+                <div class="campo">
+                    <label for="txtBuscarTarea">Buscar por palabra clave</label>
+                    <input type="text" id="txtBuscarTarea" name="buscarTarea" placeholder="Buscar en titulo o descripcion...">
+                </div>
+            </div>
 
             <div class="barra-filtros">
                 <button type="button" id="filtroTodas" class="btn-filtro activo">Todas</button>
@@ -324,16 +454,34 @@
                 const mensajeAuthEl = document.getElementById("mensajeAuth");
                 const btnLogout = document.getElementById("btnLogout");
 
+                const btnAbrirCambioPassword = document.getElementById("btnAbrirCambioPassword");
+                const btnCerrarCambioPassword = document.getElementById("btnCerrarCambioPassword");
+                const panelCambioPassword = document.getElementById("panelCambioPassword");
+                const formCambioPassword = document.getElementById("formCambioPassword");
+
                 const formTarea = document.getElementById("formTarea");
+                const prioridadSelect = document.getElementById("prioridad");
                 const mensajeEl = document.getElementById("mensaje");
                 const listaTareasEl = document.getElementById("listaTareas");
+                const txtBuscarTarea = document.getElementById("txtBuscarTarea");
                 const filtroTodasBtn = document.getElementById("filtroTodas");
                 const filtroPendientesBtn = document.getElementById("filtroPendientes");
                 const filtroCompletadasBtn = document.getElementById("filtroCompletadas");
 
+                const contadorTotalEl = document.getElementById("contadorTotal");
+                const contadorPendientesEl = document.getElementById("contadorPendientes");
+                const contadorCompletadasEl = document.getElementById("contadorCompletadas");
+
                 let tareasCache = [];
                 let filtroActual = "todas";
+                let terminoBusqueda = "";
                 let tareaEditandoId = null;
+                let tareaConfirmandoEliminarId = null;
+
+                function setMensajeTareas(texto, esError = false) {
+                    mensajeEl.className = esError ? "mensaje-error" : "mensaje";
+                    mensajeEl.textContent = texto;
+                }
 
                 function mostrarBienvenida(mantenerMensaje = false) {
                     vistaBienvenida.classList.remove("oculto");
@@ -376,10 +524,51 @@
                     mostrarBienvenida(false);
                 });
 
+                btnAbrirCambioPassword.addEventListener("click", function () {
+                    panelCambioPassword.classList.toggle("oculto");
+                    formCambioPassword.reset();
+                    mensajeEl.textContent = "";
+                });
+
+                btnCerrarCambioPassword.addEventListener("click", function () {
+                    panelCambioPassword.classList.add("oculto");
+                    formCambioPassword.reset();
+                });
+
+                formCambioPassword.addEventListener("submit", async function (e) {
+                    e.preventDefault();
+                    const usuario = sessionStorage.getItem(SESSION_KEY) || "";
+                    const passwordActual = document.getElementById("txtPasswordActual").value;
+                    const nuevaPassword = document.getElementById("txtCambioNuevaPassword").value;
+                    const confirmarPassword = document.getElementById("txtCambioConfirmarPassword").value;
+
+                    const resp = await fetch("/api/cambiar-password", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            usuario: usuario,
+                            passwordActual: passwordActual,
+                            nuevaPassword: nuevaPassword,
+                            confirmarPassword: confirmarPassword
+                        })
+                    });
+
+                    const data = await resp.json();
+                    if (!resp.ok) {
+                        setMensajeTareas(data.mensaje || "No se pudo cambiar la contrasena.", true);
+                        return;
+                    }
+
+                    formCambioPassword.reset();
+                    panelCambioPassword.classList.add("oculto");
+                    setMensajeTareas(data.mensaje || "Contrasena actualizada correctamente.", false);
+                });
+
                 function mostrarPanelTareas(usuario) {
                     seccionAuth.classList.add("oculto");
                     seccionTareas.classList.remove("oculto");
                     barraUsuario.classList.remove("oculto");
+                    panelCambioPassword.classList.add("oculto");
                     lblUsuarioActivo.textContent = "Usuario: " + usuario;
                     cargarTareas();
                 }
@@ -387,9 +576,11 @@
                 function mostrarPanelAuth() {
                     seccionTareas.classList.add("oculto");
                     barraUsuario.classList.add("oculto");
+                    panelCambioPassword.classList.add("oculto");
                     seccionAuth.classList.remove("oculto");
                     lblUsuarioActivo.textContent = "";
                     tareaEditandoId = null;
+                    tareaConfirmandoEliminarId = null;
                     mostrarBienvenida(false);
                     mensajeEl.textContent = "";
                 }
@@ -465,29 +656,67 @@
                     mostrarPanelAuth();
                 });
 
+                function actualizarContadores() {
+                    const total = tareasCache.length;
+                    const completadas = tareasCache.filter(t => t.completada).length;
+                    const pendientes = Math.max(0, total - completadas);
+
+                    contadorTotalEl.textContent = "Total: " + total;
+                    contadorPendientesEl.textContent = "Pendientes: " + pendientes;
+                    contadorCompletadasEl.textContent = "Completadas: " + completadas;
+                }
+
                 function actualizarEstiloFiltros() {
                     filtroTodasBtn.classList.toggle("activo", filtroActual === "todas");
                     filtroPendientesBtn.classList.toggle("activo", filtroActual === "pendientes");
                     filtroCompletadasBtn.classList.toggle("activo", filtroActual === "completadas");
                 }
 
+                function obtenerClasePrioridad(prioridad) {
+                    const p = (prioridad || "Media").toLowerCase();
+                    if (p === "alta") return "badge-prioridad prioridad-alta";
+                    if (p === "baja") return "badge-prioridad prioridad-baja";
+                    return "badge-prioridad prioridad-media";
+                }
+
                 function renderizarTareas() {
+                    actualizarContadores();
                     listaTareasEl.innerHTML = "";
 
+                    const query = terminoBusqueda.trim().toLowerCase();
+
                     const filtradas = tareasCache.filter(function (t) {
-                        if (filtroActual === "pendientes") return !t.completada;
-                        if (filtroActual === "completadas") return t.completada;
+                        if (filtroActual === "pendientes" && t.completada) return false;
+                        if (filtroActual === "completadas" && !t.completada) return false;
+
+                        if (query.length > 0) {
+                            const titulo = (t.titulo || "").toLowerCase();
+                            const descripcion = (t.descripcion || "").toLowerCase();
+                            return titulo.includes(query) || descripcion.includes(query);
+                        }
+
                         return true;
                     });
 
                     for (const tarea of filtradas) {
+                        const prioridadActual = tarea.prioridad || "Media";
                         const item = document.createElement("div");
                         item.className = "tarea-card";
                         item.dataset.tareaId = tarea.id;
 
+                        const encabezadoCard = document.createElement("div");
+                        encabezadoCard.className = "tarea-encabezado";
+
                         const tituloEl = document.createElement("div");
                         tituloEl.className = "tarea-titulo" + (tarea.completada ? " completada" : "");
                         tituloEl.textContent = "#" + tarea.id + " - " + tarea.titulo + (tarea.completada ? " (Completada)" : "");
+
+                        const badgePrioridad = document.createElement("span");
+                        badgePrioridad.className = obtenerClasePrioridad(prioridadActual);
+                        badgePrioridad.textContent = "Prioridad: " + prioridadActual;
+
+                        encabezadoCard.appendChild(tituloEl);
+                        encabezadoCard.appendChild(badgePrioridad);
 
                         const descEl = document.createElement("div");
                         descEl.className = "tarea-desc";
@@ -508,6 +737,7 @@
                         btnEditar.className = "btn-secundario btn-editar";
                         btnEditar.textContent = "Editar";
                         btnEditar.addEventListener("click", function () {
+                            tareaConfirmandoEliminarId = null;
                             tareaEditandoId = tareaEditandoId === tarea.id ? null : tarea.id;
                             renderizarTareas();
                         });
@@ -517,18 +747,54 @@
                         btnEliminar.className = "btn-peligro btn-eliminar";
                         btnEliminar.textContent = "Eliminar";
                         btnEliminar.addEventListener("click", function () {
-                            eliminarTarea(tarea.id);
+                            tareaEditandoId = null;
+                            tareaConfirmandoEliminarId = tareaConfirmandoEliminarId === tarea.id ? null : tarea.id;
+                            renderizarTareas();
                         });
 
                         acciones.appendChild(btnCompletar);
                         acciones.appendChild(btnEditar);
                         acciones.appendChild(btnEliminar);
 
-                        item.appendChild(tituloEl);
+                        item.appendChild(encabezadoCard);
                         if (tarea.descripcion) {
                             item.appendChild(descEl);
                         }
                         item.appendChild(acciones);
+
+                        if (tareaConfirmandoEliminarId === tarea.id) {
+                            const panelConfirmacion = document.createElement("div");
+                            panelConfirmacion.className = "panel-confirmacion";
+
+                            const textoConfirmacion = document.createElement("div");
+                            textoConfirmacion.textContent = "Confirmas que deseas eliminar definitivamente la tarea \"" + tarea.titulo + "\"?";
+
+                            const accionesConfirmacion = document.createElement("div");
+                            accionesConfirmacion.className = "acciones-tarea";
+
+                            const btnConfirmarEliminar = document.createElement("button");
+                            btnConfirmarEliminar.type = "button";
+                            btnConfirmarEliminar.className = "btn-peligro btn-confirmar-eliminar";
+                            btnConfirmarEliminar.textContent = "Confirmar eliminacion";
+                            btnConfirmarEliminar.addEventListener("click", async function () {
+                                await eliminarTarea(tarea.id);
+                            });
+
+                            const btnCancelarEliminar = document.createElement("button");
+                            btnCancelarEliminar.type = "button";
+                            btnCancelarEliminar.className = "btn-secundario btn-cancelar-eliminar";
+                            btnCancelarEliminar.textContent = "Cancelar";
+                            btnCancelarEliminar.addEventListener("click", function () {
+                                tareaConfirmandoEliminarId = null;
+                                renderizarTareas();
+                            });
+
+                            accionesConfirmacion.appendChild(btnConfirmarEliminar);
+                            accionesConfirmacion.appendChild(btnCancelarEliminar);
+                            panelConfirmacion.appendChild(textoConfirmacion);
+                            panelConfirmacion.appendChild(accionesConfirmacion);
+                            item.appendChild(panelConfirmacion);
+                        }
 
                         if (tareaEditandoId === tarea.id) {
                             const panelEdicion = document.createElement("div");
@@ -567,6 +833,30 @@
                             campoDesc.appendChild(lblDesc);
                             campoDesc.appendChild(inputDesc);
 
+                            const campoPrioridad = document.createElement("div");
+                            campoPrioridad.className = "campo";
+
+                            const lblPrioridad = document.createElement("label");
+                            lblPrioridad.setAttribute("for", "editarPrioridad_" + tarea.id);
+                            lblPrioridad.textContent = "Prioridad";
+
+                            const selectPrioridad = document.createElement("select");
+                            selectPrioridad.id = "editarPrioridad_" + tarea.id;
+                            selectPrioridad.className = "select-editar-prioridad";
+
+                            for (const opcionTexto of ["Baja", "Media", "Alta"]) {
+                                const opt = document.createElement("option");
+                                opt.value = opcionTexto;
+                                opt.textContent = opcionTexto;
+                                if (opcionTexto.toLowerCase() === prioridadActual.toLowerCase()) {
+                                    opt.selected = true;
+                                }
+                                selectPrioridad.appendChild(opt);
+                            }
+
+                            campoPrioridad.appendChild(lblPrioridad);
+                            campoPrioridad.appendChild(selectPrioridad);
+
                             const accionesEdicion = document.createElement("div");
                             accionesEdicion.className = "acciones-tarea";
 
@@ -577,7 +867,8 @@
                             btnGuardar.addEventListener("click", async function () {
                                 await actualizarTarea(tarea.id, {
                                     titulo: inputTitulo.value,
-                                    descripcion: inputDesc.value
+                                    descripcion: inputDesc.value,
+                                    prioridad: selectPrioridad.value
                                 });
                             });
 
@@ -595,6 +886,7 @@
 
                             panelEdicion.appendChild(campoTitulo);
                             panelEdicion.appendChild(campoDesc);
+                            panelEdicion.appendChild(campoPrioridad);
                             panelEdicion.appendChild(accionesEdicion);
 
                             item.appendChild(panelEdicion);
@@ -611,6 +903,11 @@
                     tareasCache = await resp.json();
                     renderizarTareas();
                 }
+
+                txtBuscarTarea.addEventListener("input", function () {
+                    terminoBusqueda = txtBuscarTarea.value;
+                    renderizarTareas();
+                });
 
                 filtroTodasBtn.addEventListener("click", function () {
                     filtroActual = "todas";
@@ -639,13 +936,11 @@
 
                     if (resp.ok) {
                         tareaEditandoId = null;
-                        mensajeEl.className = "mensaje";
-                        mensajeEl.textContent = "Tarea #" + id + " actualizada";
+                        setMensajeTareas("Tarea #" + id + " actualizada", false);
                         await cargarTareas();
                     } else {
                         const err = await resp.json();
-                        mensajeEl.className = "mensaje-error";
-                        mensajeEl.textContent = err.mensaje || "No se pudo actualizar la tarea";
+                        setMensajeTareas(err.mensaje || "No se pudo actualizar la tarea", true);
                     }
                 }
 
@@ -658,9 +953,14 @@
                         if (tareaEditandoId === id) {
                             tareaEditandoId = null;
                         }
-                        mensajeEl.className = "mensaje";
-                        mensajeEl.textContent = "Tarea #" + id + " eliminada";
+                        if (tareaConfirmandoEliminarId === id) {
+                            tareaConfirmandoEliminarId = null;
+                        }
+                        setMensajeTareas("Tarea #" + id + " eliminada", false);
                         await cargarTareas();
+                    } else {
+                        const err = await resp.json().catch(() => ({}));
+                        setMensajeTareas(err.mensaje || "No se pudo eliminar la tarea #" + id, true);
                     }
                 }
 
@@ -669,23 +969,23 @@
 
                     const titulo = document.getElementById("titulo").value;
                     const descripcion = document.getElementById("descripcion").value;
+                    const prioridad = prioridadSelect.value;
 
                     const resp = await fetch("/api/tareas", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ titulo: titulo, descripcion: descripcion })
+                        body: JSON.stringify({ titulo: titulo, descripcion: descripcion, prioridad: prioridad })
                     });
 
                     if (resp.ok) {
                         const creada = await resp.json();
                         formTarea.reset();
-                        mensajeEl.className = "mensaje";
-                        mensajeEl.textContent = "Tarea guardada con ID " + creada.id;
+                        prioridadSelect.value = "Media";
+                        setMensajeTareas("Tarea guardada con ID " + creada.id, false);
                         await cargarTareas();
                     } else {
                         const err = await resp.json();
-                        mensajeEl.className = "mensaje-error";
-                        mensajeEl.textContent = err.mensaje || "No se pudo guardar la tarea";
+                        setMensajeTareas(err.mensaje || "No se pudo guardar la tarea", true);
                     }
                 });
 
