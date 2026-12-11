@@ -6,8 +6,6 @@ using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Support.UI;
-using WebDriverManager;
-using WebDriverManager.DriverConfigs.Impl;
 
 namespace GestorTareasSelenium.Tests;
 
@@ -32,14 +30,6 @@ public class SeleniumTestBase
         _runFolder = Path.Combine(baseDir, "TestResults", timestamp);
         _screenshotsFolder = Path.Combine(_runFolder, "Screenshots");
         Directory.CreateDirectory(_screenshotsFolder);
-
-        try
-        {
-            new DriverManager().SetUpDriver(new ChromeConfig());
-        }
-        catch
-        {
-        }
     }
 
     [SetUp]
@@ -378,7 +368,7 @@ public class SeleniumTestBase
         Wait.Until(d => d.FindElement(By.Id("seccionTareas")).Displayed);
     }
 
-    protected void CrearTareaUi(string titulo, string? descripcion = null)
+    protected void CrearTareaUi(string titulo, string? descripcion = null, string? prioridad = null)
     {
         var inputTitulo = FindVisible(By.Id("titulo"));
         inputTitulo.Clear();
@@ -389,6 +379,12 @@ public class SeleniumTestBase
             var inputDesc = FindVisible(By.Id("descripcion"));
             inputDesc.Clear();
             inputDesc.SendKeys(descripcion);
+        }
+
+        if (prioridad is not null)
+        {
+            var selectPrioridad = new SelectElement(FindVisible(By.Id("prioridad")));
+            selectPrioridad.SelectByValue(prioridad);
         }
 
         FindVisible(By.Id("btnAgregarTarea")).Click();
